@@ -1,0 +1,38 @@
+server:
+  port: 8082
+keycloak:
+  server-url: ${SERVER-URL}
+  realm: master
+  target-realm: ${TARGET-REALM}
+  admin:
+    client-id: ${CLIENT-ID}
+    client-secret: ${CLIENT-SECRET}
+
+
+
+spring:
+  application:
+    name: Attorney
+
+  datasource:
+    url: ${DB-URL}
+    username: ${USERNAME}
+    password: ${PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    open-in-view: false
+
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # This is for PROTECTING your API (verifying user tokens)
+          # This URL is used to download the Public Key to verify tokens
+          issuer-uri: http://localhost:8080/realms/attorney-platform
+
