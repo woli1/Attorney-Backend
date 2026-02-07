@@ -4,7 +4,9 @@ import KSOURI_E.Attorney.customer.Customer;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.time.LocalDateTime;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 @Getter
 @Setter
@@ -17,8 +19,17 @@ public class Appointement {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
     private String subject;
-    private LocalDateTime startTime;
-    private LocalDateTime endTime;
+    @Column(nullable = false)
+    private LocalTime startTime;
+    @Column(nullable = false)
+    private LocalTime endTime;
+
+    @Column(nullable = false)
+    private LocalDate appointementDate;
+
+
+    @Column(length = 1000)
+    private String comment;
 
     @ManyToOne
     @JoinColumn(name = "customer_id")

@@ -11,6 +11,8 @@ public class AppointmentMapper {
                 .subject(appointmentRequestDto.getSubject())
                 .startTime(appointmentRequestDto.getStartTime())
                 .endTime(appointmentRequestDto.getEndTime())
+                .comment(appointmentRequestDto.getComment())
+                .appointementDate(appointmentRequestDto.getAppointementDate())
                 .build();
     }
 

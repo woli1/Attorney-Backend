@@ -1,0 +1,101 @@
+Date: March 25, 2025
+Database has these booked appointments:
+- 10:00 AM (Customer A)
+- 2:00 PM (Customer B)
+- 4:00 PM (Customer C)
+
+Backend generates:
+9:00 AM  → Check DB → Not booked → ✅ Available → Send to frontend
+10:00 AM → Check DB → BOOKED → ❌ Skip (don't send)
+11:00 AM → Check DB → Not booked → ✅ Available → Send to frontend
+12:00 PM → Check DB → Not booked → ✅ Available → Send to frontend
+1:00 PM  → Check DB → Not booked → ✅ Available → Send to frontend
+2:00 PM  → Check DB → BOOKED → ❌ Skip (don't send)
+3:00 PM  → Check DB → Not booked → ✅ Available → Send to frontend
+4:00 PM  → Check DB → BOOKED → ❌ Skip (don't send)
+
+Frontend receives: [9:00 AM, 11:00 AM, 12:00 PM, 1:00 PM, 3:00 PM]
+package KSOURI_E.Attorney.service.impl;
+
+import KSOURI_E.Attorney.dto.TimeSlotDTO;
+import KSOURI_E.Attorney.model.Appointment;
+import KSOURI_E.Attorney.repository.AppointmentRepository;
+import KSOURI_E.Attorney.service.AppointmentService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.*;
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+public class AppointmentServiceImpl implements AppointmentService {
+
+    @Autowired
+    private AppointmentRepository appointmentRepository;
+
+    /**
+     * This is the CORE verification method
+     * It answers: "What times can the customer book on this date?"
+     */
+    @Override
+    public List<TimeSlotDTO> getAvailableTimeSlots(Long attorneyId, LocalDate date) {
+
+        // 1. Define business hours
+        LocalDateTime dayStart = date.atTime(9, 0);  // 9 AM
+        LocalDateTime dayEnd = date.atTime(17, 0);   // 5 PM
+
+        // 2. Get all booked appointments for this attorney on this day
+        List<Appointment> bookedAppointments = appointmentRepository
+            .findByAttorneyIdAndDateRange(attorneyId, dayStart, dayEnd);
+
+        // 3. Build list of available slots
+        List<TimeSlotDTO> availableSlots = new ArrayList<>();
+        LocalDateTime currentTime = dayStart;
+
+        // 4. Loop through each hour
+        while (currentTime.isBefore(dayEnd)) {
+
+            // 5. Is this slot already booked?
+            final LocalDateTime checkTime = currentTime;
+            boolean slotIsBooked = bookedAppointments.stream()
+                .anyMatch(apt -> apt.getAppointmentDateTime().equals(checkTime));
+
+            // 6. Is it too soon? (minimum 24 hours advance)
+            LocalDateTime minimumBookingTime = LocalDateTime.now().plusHours(24);
+            boolean slotIsTooSoon = currentTime.isBefore(minimumBookingTime);
+
+            // 7. ONLY add if it's available and not too soon
+            if (!slotIsBooked && !slotIsTooSoon) {
+                availableSlots.add(new TimeSlotDTO(currentTime, true));
+            }
+
+            // 8. Move to next hour
+            currentTime = currentTime.plusHours(1);
+        }
+
+        return availableSlots;
+    }
+
+    /**
+     * When customer clicks "Book" button, verify again before saving
+     * (Someone else might have booked it in the meantime)
+     */
+    @Override
+    public boolean isTimeSlotAvailable(Long attorneyId, LocalDateTime requestedTime) {
+        // Count how many appointments exist at this exact time
+        long count = appointmentRepository
+            .countByAttorneyIdAndAppointmentDateTime(attorneyId, requestedTime);
+
+        // If count is 0, slot is free
+        // Also check it's not too soon
+        boolean notTooSoon = requestedTime.isAfter(LocalDateTime.now().plusHours(24));
+
+        return (count == 0) && notTooSoon;
+    }
+}
+
+
+here I have to add that we have to check the day first of all
+and add what the appointement entity will look like (we add the date and the start time and end time )
+we change the differnce of time between   appointments to 1 hour to 45 min

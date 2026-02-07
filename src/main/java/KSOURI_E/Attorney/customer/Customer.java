@@ -26,6 +26,9 @@ public class Customer {
     private String email;
     private String firstName;
     private String lastName;
+    //I have to add here the phone number of the customer
+    //private Stirng phoneNumber
+    private String phoneNumber;
     @ManyToOne
     @JoinColumn(name = "attorney_id")
     private Attorney attorney;
